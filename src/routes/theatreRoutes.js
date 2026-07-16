@@ -12,21 +12,13 @@ const {
 const protect = require("../middleware/authMiddleware");
 const admin = require("../middleware/adminMiddleware");
 
-
-// Admin create theatre
+// Admin Routes
 router.post("/", protect, admin, createTheatre);
-
-// Public get theatres
-router.get("/", getAllTheatres);
-
-// Public get single theatre
-router.get("/:id", getTheatreById);
-
-// Admin update theatre
 router.put("/:id", protect, admin, updateTheatre);
-
-// Admin delete theatre
 router.delete("/:id", protect, admin, deleteTheatre);
 
+// Public Routes
+router.get("/", getAllTheatres);
+router.get("/:id", getTheatreById);
 
 module.exports = router;
