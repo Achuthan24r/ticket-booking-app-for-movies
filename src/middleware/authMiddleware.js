@@ -1,31 +1,41 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
 
-const protect = async (req, res, next) => {
+const protect = (req, res, next) => {
   try {
-    let token;
+    const authHeader = req.headers.authorization;
 
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith("Bearer")
-    ) {
-      token = req.headers.authorization.split(" ")[1];
-
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-      req.user = await User.findById(decoded.id).select("-password");
-
-      return next();
+    console.log("AUTH HEADER:", authHeader);
+   console.log("JWT SECRET EXISTS:", !!process.env.JWT_SECRET);
+console.log("JWT SECRET:", process.env.JWT_SECRET);
+    if (!authHeader) {
+      return res.status(401).json({
+        success: false,
+        message: "No token provided"
+      });
     }
 
-    return res.status(401).json({
-      success: false,
-      message: "Not authorized, token missing",
-    });
+    const token = authHeader.startsWith("Bearer ")
+      ? authHeader.split(" ")[1]
+      : authHeader;
+
+    console.log("TOKEN PARTS:", token.split(".").length);
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    req.user = decoded;
+
+    next();
+
   } catch (error) {
+    console.log("JWT ERROR:", error.name);
+    console.log("JWT MESSAGE:", error.message);
+
     return res.status(401).json({
       success: false,
-      message: "Invalid Token",
+      message: "Invalid token"
     });
   }
 };

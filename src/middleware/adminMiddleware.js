@@ -1,12 +1,19 @@
 const admin = (req, res, next) => {
-  if (req.user && req.user.role === "admin") {
-    return next();
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: "Not authenticated"
+    });
   }
 
-  return res.status(403).json({
-    success: false,
-    message: "Access Denied. Admin Only.",
-  });
+  if (req.user.role !== "admin") {
+    return res.status(403).json({
+      success: false,
+      message: "Admin access required"
+    });
+  }
+
+  next();
 };
 
 module.exports = admin;

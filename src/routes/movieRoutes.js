@@ -1,21 +1,29 @@
 const express = require("express");
+
 const router = express.Router();
 
 const {
-  createMovie,
-  getAllMovies,
-  getMovieById,
+  addMovie,
+  getMovies,
+  getMovie,
   updateMovie,
-  deleteMovie,
+  deleteMovie
 } = require("../controllers/movieController");
 
 const protect = require("../middleware/authMiddleware");
 const admin = require("../middleware/adminMiddleware");
 
-router.post("/", protect, admin, createMovie);
-router.get("/", getAllMovies);
-router.get("/:id", getMovieById);
+// Admin only
+router.post("/", protect, admin, addMovie);
+
+// Everyone can view
+router.get("/", getMovies);
+
+router.get("/:id", getMovie);
+
+// Admin only
 router.put("/:id", protect, admin, updateMovie);
+
 router.delete("/:id", protect, admin, deleteMovie);
 
 module.exports = router;

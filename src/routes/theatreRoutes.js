@@ -1,24 +1,19 @@
 const express = require("express");
+
 const router = express.Router();
 
 const {
-  createTheatre,
-  getAllTheatres,
-  getTheatreById,
-  updateTheatre,
-  deleteTheatre,
+  addTheatre,
+  getTheatres
 } = require("../controllers/theatreController");
 
 const protect = require("../middleware/authMiddleware");
 const admin = require("../middleware/adminMiddleware");
 
-// Admin Routes
-router.post("/", protect, admin, createTheatre);
-router.put("/:id", protect, admin, updateTheatre);
-router.delete("/:id", protect, admin, deleteTheatre);
+// Admin only
+router.post("/", protect, admin, addTheatre);
 
-// Public Routes
-router.get("/", getAllTheatres);
-router.get("/:id", getTheatreById);
+// Public
+router.get("/", getTheatres);
 
 module.exports = router;

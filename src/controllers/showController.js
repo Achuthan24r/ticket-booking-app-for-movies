@@ -3,8 +3,6 @@ const Show = require("../models/Show");
 // Create Show
 const createShow = async (req, res) => {
   try {
-    console.log("Request Body:", req.body);
-
     const show = await Show.create(req.body);
 
     res.status(201).json({
@@ -13,7 +11,6 @@ const createShow = async (req, res) => {
       data: show,
     });
   } catch (error) {
-    console.log(error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -25,9 +22,14 @@ const createShow = async (req, res) => {
 const getAllShows = async (req, res) => {
   try {
     const shows = await Show.find()
-      .populate("movie", "title poster")
-      .populate("theatre", "name city")
-      .populate("screen", "name");
+      .populate("movie", "title language")
+      .populate({
+        path: "screen",
+        populate: {
+          path: "theatre",
+          select: "name city",
+        },
+      });
 
     res.status(200).json({
       success: true,
@@ -42,12 +44,17 @@ const getAllShows = async (req, res) => {
   }
 };
 
+// Get Show By ID
 const getShowById = async (req, res) => {
   try {
     const show = await Show.findById(req.params.id)
-      .populate("movie", "title poster")
-      .populate("theatre", "name city")
-      .populate("screen", "name");
+      .populate("movie")
+      .populate({
+        path: "screen",
+        populate: {
+          path: "theatre",
+        },
+      });
 
     if (!show) {
       return res.status(404).json({
@@ -68,6 +75,7 @@ const getShowById = async (req, res) => {
   }
 };
 
+// Update Show
 const updateShow = async (req, res) => {
   try {
     const show = await Show.findByIdAndUpdate(req.params.id, req.body, {
@@ -95,6 +103,7 @@ const updateShow = async (req, res) => {
   }
 };
 
+// Delete Show
 const deleteShow = async (req, res) => {
   try {
     const show = await Show.findByIdAndDelete(req.params.id);

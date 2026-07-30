@@ -1,136 +1,215 @@
 const Booking = require("../models/Booking");
-const Show = require("../models/Show");
 
+
+// ===============================
 // Create Booking
+// ===============================
 const createBooking = async (req, res) => {
   try {
-    const { show, seats } = req.body;
-
-    const showData = await Show.findById(show);
-
-    if (!showData) {
-      return res.status(404).json({
-        success: false,
-        message: "Show Not Found",
-      });
-    }
-
-    // Get already booked seats
-    const bookedTickets = await Booking.find({
-      show,
-      bookingStatus: "Booked",
-    });
-
-    const bookedSeats = bookedTickets.flatMap(ticket => ticket.seats);
-
-    const alreadyBooked = seats.filter(seat =>
-      bookedSeats.includes(seat)
-    );
-
-    if (alreadyBooked.length > 0) {
-      return res.status(400).json({
-        success: false,
-        message: `Seats already booked: ${alreadyBooked.join(", ")}`,
-      });
-    }
-
-    if (showData.availableSeats < seats.length) {
-      return res.status(400).json({
-        success: false,
-        message: "Not enough seats available",
-      });
-    }
-
-    const totalAmount = showData.ticketPrice * seats.length;
 
     const booking = await Booking.create({
-      user: req.user._id,
-      show,
-      seats,
-      totalAmount,
+      user: req.user.id,
+      show: req.body.show,
+      seats: req.body.seats,
+      totalSeats: req.body.totalSeats,
+      totalAmount: req.body.totalAmount
     });
 
-    showData.availableSeats -= seats.length;
-    await showData.save();
 
     res.status(201).json({
       success: true,
-      message: "Booking Successful",
-      data: booking,
+      message: "Booking Created Successfully",
+      data: booking
     });
 
+
   } catch (error) {
+
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: error.message
     });
+
   }
 };
 
-// Get My Bookings
-const getMyBookings = async (req, res) => {
+
+
+// ===============================
+// Get All Bookings (Admin)
+// ===============================
+const getAllBookings = async (req, res) => {
+
   try {
-    const bookings = await Booking.find({ user: req.user._id })
+
+    const bookings = await Booking.find()
+      .populate(
+        "user",
+        "name email"
+      )
       .populate({
         path: "show",
         populate: [
-          { path: "movie", select: "title poster" },
-          { path: "theatre", select: "name city" },
-          { path: "screen", select: "name" },
-        ],
+          {
+            path: "movie",
+            select: "title language duration"
+          },
+          {
+            path: "screen",
+            select: "name screenType totalSeats",
+            populate: {
+              path: "theatre",
+              select: "name city address"
+            }
+          }
+        ]
       });
+
 
     res.status(200).json({
       success: true,
       count: bookings.length,
-      data: bookings,
+      data: bookings
     });
-  } catch (error) {
+
+
+  } catch(error){
+
     res.status(500).json({
-      success: false,
-      message: error.message,
+      success:false,
+      message:error.message
     });
+
   }
+
 };
 
-// Cancel Booking
-const cancelBooking = async (req, res) => {
-  try {
-    const booking = await Booking.findById(req.params.id);
 
-    if (!booking) {
-      return res.status(404).json({
-        success: false,
-        message: "Booking Not Found",
-      });
-    }
 
-    const show = await Show.findById(booking.show);
+// ===============================
+// Get My Bookings (User)
+// ===============================
+const getMyBookings = async (req,res)=>{
 
-    if (show) {
-      show.availableSeats += booking.seats.length;
-      await show.save();
-    }
+  try{
 
-    booking.bookingStatus = "Cancelled";
-    await booking.save();
+
+    const bookings = await Booking.find({
+      user:req.user.id
+    })
+    .populate(
+      "user",
+      "name email"
+    )
+    .populate({
+      path:"show",
+      populate:[
+        {
+          path:"movie",
+          select:"title language duration poster"
+        },
+        {
+          path:"screen",
+          select:"name screenType",
+          populate:{
+            path:"theatre",
+            select:"name city address"
+          }
+        }
+      ]
+    });
+
+
 
     res.status(200).json({
-      success: true,
-      message: "Booking Cancelled Successfully",
-      data: booking,
+
+      success:true,
+      data:bookings
+
     });
 
-  } catch (error) {
+
+
+  }catch(error){
+
     res.status(500).json({
-      success: false,
-      message: error.message,
+
+      success:false,
+      message:error.message
+
     });
+
   }
+
 };
 
+
+
+
+// ===============================
+// Cancel Booking
+// ===============================
+const cancelBooking = async(req,res)=>{
+
+  try{
+
+
+    const booking = await Booking.findById(
+      req.params.id
+    );
+
+
+    if(!booking){
+
+      return res.status(404).json({
+
+        success:false,
+        message:"Booking Not Found"
+
+      });
+
+    }
+
+
+
+    booking.bookingStatus="Cancelled";
+
+    await booking.save();
+
+
+
+    res.status(200).json({
+
+      success:true,
+      message:"Booking Cancelled Successfully",
+      data:booking
+
+    });
+
+
+
+  }catch(error){
+
+    res.status(500).json({
+
+      success:false,
+      message:error.message
+
+    });
+
+  }
+
+};
+
+
+
+
+
 module.exports = {
+
   createBooking,
+  getAllBookings,
   getMyBookings,
-  cancelBooking,
+  cancelBooking
+
 };

@@ -3,19 +3,20 @@ const router = express.Router();
 
 const {
   createBooking,
+  getAllBookings,
   getMyBookings,
   cancelBooking,
 } = require("../controllers/bookingController");
 
 const protect = require("../middleware/authMiddleware");
+const admin = require("../middleware/adminMiddleware");
 
-// Create Booking
+// User
 router.post("/", protect, createBooking);
-
-// Get Logged-in User Bookings
 router.get("/my-bookings", protect, getMyBookings);
-
-// Cancel Booking
 router.put("/cancel/:id", protect, cancelBooking);
+
+// Admin
+router.get("/", protect, admin, getAllBookings);
 
 module.exports = router;

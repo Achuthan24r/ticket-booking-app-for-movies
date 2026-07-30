@@ -8,12 +8,6 @@ const showSchema = new mongoose.Schema(
       required: true,
     },
 
-    theatre: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Theatre",
-      required: true,
-    },
-
     screen: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Screen",
@@ -42,8 +36,8 @@ const showSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["Active", "Cancelled"],
-      default: "Active",
+      enum: ["Available", "Cancelled"],
+      default: "Available",
     },
   },
   {
